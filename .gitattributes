@@ -1,0 +1,19 @@
+# LF everywhere, also on Windows checkouts: stubs and generated files are
+# compared byte by byte in the tests.
+* text=auto eol=lf
+*.ico binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+*.png binary
+
+# Not shipped with the Composer package
+/.github export-ignore
+/docs export-ignore
+/tests export-ignore
+/.editorconfig export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/phpunit.xml.dist export-ignore
+/CHANGELOG.md export-ignore

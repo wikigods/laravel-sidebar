@@ -1,0 +1,51 @@
+name: run-tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.1', laravel: '10.*', testbench: '8.*', os: ubuntu-latest }
+          - { php: '8.2', laravel: '11.*', testbench: '9.*', os: ubuntu-latest }
+          - { php: '8.3', laravel: '12.*', testbench: '10.*', os: ubuntu-latest }
+          - { php: '8.4', laravel: '12.*', testbench: '10.*', os: ubuntu-latest }
+          - { php: '8.3', laravel: '13.*', testbench: '11.*', os: ubuntu-latest }
+          - { php: '8.4', laravel: '13.*', testbench: '11.*', os: ubuntu-latest }
+          - { php: '8.4', laravel: '13.*', testbench: '11.*', os: windows-latest }
+
+    name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }} - ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: fileinfo
+          tools: composer:v2
+          coverage: none
+
+      # Every Laravel 10.x / 11.x release (EOL) has an open security advisory,
+      # which Composer blocks by default. Allow it only for these test jobs.
+      - name: Allow EOL Laravel versions
+        if: matrix.laravel == '10.*' || matrix.laravel == '11.*'
+        run: composer config policy.advisories.block false
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          composer require "illuminate/support:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
+          composer update --prefer-dist --no-interaction --no-progress --with-all-dependencies
+
+      - name: Run tests
+        run: vendor/bin/phpunit

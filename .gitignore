@@ -1,0 +1,12 @@
+/vendor/
+/.idea/
+/.phpunit.cache/
+/build/
+/coverage/
+composer.lock
+.DS_Store
+/docs/vendor/
+/docs/public/
+!/docs/composer.lock
+/CLAUDE.md
+/.claude/
